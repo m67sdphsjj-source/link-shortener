@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Shortener</title>
+<style>
+body{font:15px system-ui;margin:0;background:#f5f6f8;color:#1a1d23}
+main{max-width:860px;margin:0 auto;padding:32px 16px}
+h1{margin:0 0 20px}
+.stats{display:flex;gap:12px;margin-bottom:20px}
+.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0001}
+.stats .card{flex:1}.stats b{display:block;font-size:28px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{padding:10px;border:1px solid #ccd;border-radius:6px;font:inherit}
+#url{flex:3;min-width:200px}#code{flex:1;min-width:100px}
+button{padding:10px 16px;border:0;border-radius:6px;background:#6b3fe0;color:#fff;font:inherit;cursor:pointer}
+button.x{background:none;color:#c33;padding:4px 8px}
+#err{color:#c33;margin:8px 0 0;min-height:1em}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #eee}
+td.u{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667}
+</style>
+<main><h1>Link shortener</h1>
+<div class=stats><div class=card><b id=sl>0</b>links</div><div class=card><b id=sc>0</b>total clicks</div></div>
+<div class=card><form id=f><input id=url placeholder="https://long-url.example/..." required><input id=code placeholder="custom code (optional)"><button>Shorten</button></form><div id=err></div></div>
+<div class=card style="margin-top:20px"><table><thead><tr><th>Short link<th>Target<th>Clicks<th></thead><tbody id=rows></tbody></table></div></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function load(){
+ const [l,s]=await Promise.all([fetch("/api/links").then(r=>r.json()),fetch("/api/stats").then(r=>r.json())]);
+ $("sl").textContent=s.links;$("sc").textContent=s.clicks;
+ $("rows").innerHTML=l.map(x=>`<tr><td><a href="/${esc(x.code)}" target=_blank>${location.host}/${esc(x.code)}</a><td class=u title="${esc(x.url)}">${esc(x.url)}<td>${x.clicks}<td><button class=x data-id=${x.id}>Delete</button>`).join("")||'<tr><td colspan=4>No links yet</td></tr>';
+}
+$("f").onsubmit=async e=>{e.preventDefault();
+ const r=await fetch("/api/links",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:$("url").value,code:$("code").value||undefined})});
+ $("err").textContent=r.ok?"":(await r.json()).error;if(r.ok)e.target.reset();load()};
+$("rows").onclick=async e=>{if(e.target.dataset.id){await fetch("/api/links/"+e.target.dataset.id,{method:"DELETE"});load()}};
+load();setInterval(load,5000);
+</script>
