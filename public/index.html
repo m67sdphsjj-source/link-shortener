@@ -1,5 +1,5 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Shortener</title>
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>短链接</title>
 <style>
 body{font:15px system-ui;margin:0;background:#f5f6f8;color:#1a1d23}
 main{max-width:860px;margin:0 auto;padding:32px 16px}
@@ -17,16 +17,16 @@ table{width:100%;border-collapse:collapse;margin-top:20px}
 td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #eee}
 td.u{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667}
 </style>
-<main><h1>Link shortener</h1>
-<div class=stats><div class=card><b id=sl>0</b>links</div><div class=card><b id=sc>0</b>total clicks</div></div>
-<div class=card><form id=f><input id=url placeholder="https://long-url.example/..." required><input id=code placeholder="custom code (optional)"><button>Shorten</button></form><div id=err></div></div>
-<div class=card style="margin-top:20px"><table><thead><tr><th>Short link<th>Target<th>Clicks<th></thead><tbody id=rows></tbody></table></div></main>
+<main><h1>短链接生成器</h1>
+<div class=stats><div class=card><b id=sl>0</b>链接数</div><div class=card><b id=sc>0</b>总点击数</div></div>
+<div class=card><form id=f><input id=url placeholder="https://长链接.example/..." required><input id=code placeholder="自定义短码（可选）"><button>生成</button></form><div id=err></div></div>
+<div class=card style="margin-top:20px"><table><thead><tr><th>短链接<th>目标地址<th>点击数<th></thead><tbody id=rows></tbody></table></div></main>
 <script>
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function load(){
  const [l,s]=await Promise.all([fetch("/api/links").then(r=>r.json()),fetch("/api/stats").then(r=>r.json())]);
  $("sl").textContent=s.links;$("sc").textContent=s.clicks;
- $("rows").innerHTML=l.map(x=>`<tr><td><a href="/${esc(x.code)}" target=_blank>${location.host}/${esc(x.code)}</a><td class=u title="${esc(x.url)}">${esc(x.url)}<td>${x.clicks}<td><button class=x data-id=${x.id}>Delete</button>`).join("")||'<tr><td colspan=4>No links yet</td></tr>';
+ $("rows").innerHTML=l.map(x=>`<tr><td><a href="/${esc(x.code)}" target=_blank>${location.host}/${esc(x.code)}</a><td class=u title="${esc(x.url)}">${esc(x.url)}<td>${x.clicks}<td><button class=x data-id=${x.id}>删除</button>`).join("")||'<tr><td colspan=4>暂无链接</td></tr>';
 }
 $("f").onsubmit=async e=>{e.preventDefault();
  const r=await fetch("/api/links",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:$("url").value,code:$("code").value||undefined})});

@@ -20,13 +20,13 @@ app.get("/api/stats", async (_q, r) =>
 app.post("/api/links", async (q, r) => {
   let { url, code } = q.body || {};
   try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw 0; }
-  catch { return r.status(400).json({ error: "Enter a valid http(s) URL" }); }
-  if (code && !/^[\w-]{3,32}$/.test(code)) return r.status(400).json({ error: "Code: 3-32 letters, digits, - or _" });
+  catch { return r.status(400).json({ error: "请输入有效的 http(s) 链接" }); }
+  if (code && !/^[\w-]{3,32}$/.test(code)) return r.status(400).json({ error: "短码需为 3-32 位字母、数字、- 或 _" });
   code = code || randomBytes(4).toString("base64url");
   try {
     r.status(201).json((await pool.query("INSERT INTO links(code,url) VALUES($1,$2) RETURNING *", [code, url])).rows[0]);
   } catch (e) {
-    r.status(e.code === "23505" ? 409 : 500).json({ error: e.code === "23505" ? "Code already taken" : "Server error" });
+    r.status(e.code === "23505" ? 409 : 500).json({ error: e.code === "23505" ? "该短码已被占用" : "服务器错误" });
   }
 });
 
